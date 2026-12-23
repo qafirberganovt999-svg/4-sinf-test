@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Тесты для 4 класса</title>
+<link href="https://fonts.googleapis.com/css2?family=Neucha&family=Nunito:wght@500;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:Nunito,sans-serif;color:#17326b;background:#fff linear-gradient(#cfe0f5 1px,transparent 1px) 0 0/24px 24px;background-image:linear-gradient(#cfe0f5 1px,transparent 1px),linear-gradient(90deg,#cfe0f5 1px,transparent 1px)}
+main{max-width:560px;margin:0 auto;padding:24px 20px 40px 44px;position:relative;min-height:100vh}
+main::before{content:"";position:absolute;left:24px;top:0;bottom:0;border-left:2px solid #e4525a}
+h1,h2{font-family:Neucha,cursive;font-weight:400;margin:0 0 16px}
+h1{font-size:2.6rem}
+h2{font-size:2rem;line-height:1.3}
+button{display:block;width:100%;margin:0 0 12px;padding:14px 16px;font:800 1.1rem Nunito,sans-serif;color:#17326b;background:#fff;border:2px solid #17326b;border-radius:10px;cursor:pointer;text-align:left}
+button:focus-visible{outline:4px solid #f2b705}
+button:disabled{cursor:default;color:#17326b}
+.ok{background:#d7f2dc;border-color:#1d7a36}
+.no{background:#fde0e1;border-color:#c4232d}
+.mark{font:7rem Neucha,cursive;color:#c4232d;width:150px;height:150px;border:4px solid #c4232d;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:16px 0;transform:rotate(-8deg)}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+const app = document.getElementById('app');
+const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const mix = a => { for (let i = a.length - 1; i > 0; i--) { const j = rnd(0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+const mul = () => { const a = rnd(6, 25), b = rnd(3, 9); return [`${a} × ${b} = ?`, a * b]; };
+const div = () => { const b = rnd(3, 9), c = rnd(6, 30); return [`${b * c} : ${b} = ?`, c]; };
+
+const tasks = [
+  ['В одной коробке 24 карандаша. Сколько карандашей в 6 коробках?', 144],
+  ['96 яблок разложили поровну в 8 корзин. Сколько яблок в каждой корзине?', 12],
+  ['Машина едет 4 часа со скоростью 65 км/ч. Сколько километров она проедет?', 260],
+  ['4 тетради стоят 12000 сумов. Сколько стоят 7 таких тетрадей?', 21000],
+  ['Длина прямоугольника 9 см, ширина 7 см. Чему равна площадь в см²?', 63],
+  ['Сторона квадрата 12 см. Чему равен его периметр в см?', 48],
+  ['125 книг раздали поровну 5 классам. Сколько книг получил каждый класс?', 25],
+  ['В саду 3 ряда по 15 деревьев и ещё 8 деревьев. Сколько всего деревьев?', 53],
+  ['Поезд прошёл 240 км за 3 часа. Какова его скорость в км/ч?', 80],
+  ['В книге 360 страниц. Аня читает по 12 страниц в день. За сколько дней она прочитает книгу?', 30],
+  ['В классе 32 ученика, их разделили на команды по 4 человека. Сколько получилось команд?', 8],
+  ['Мама купила 3 кг груш по 18000 сумов за килограмм. Сколько она заплатила?', 54000]
+];
+const other = [
+  ['Сколько часов в 3 сутках?', 72],
+  ['Сколько сантиметров в 5 метрах?', 500],
+  ['Сколько граммов в 2 кг 300 г?', 2300],
+  ['Чему равна четверть числа 200?', 50],
+  ['Продолжи ряд: 3, 6, 12, 24, …', 48],
+  ['Сколько углов у шестиугольника?', 6],
+  ['Какое число записано римскими цифрами XIV?', 14],
+  ['Назови самое большое трёхзначное число.', 999],
+  ['Сколько минут в 2 часах 30 минутах?', 150],
+  ['8 + 2 × 5 = ?', 18],
+  ['100 − 36 : 4 = ?', 91],
+  ['Назови самое маленькое четырёхзначное число.', 1000]
+];
+
+const take = (list, n) => mix([...list]).slice(0, n);
+const make = (f, n) => {
+  const m = new Map();
+  while (m.size < n) { const q = f(); m.set(q[0], q); }
+  return [...m.values()];
+};
+const topics = {
+  'Умножение': () => make(mul, 10),
+  'Деление': () => make(div, 10),
+  'Задачи': () => take(tasks, 10),
+  'Разные вопросы': () => take(other, 10),
+  'Всё вместе': () => mix([...make(mul, 3), ...make(div, 3), ...take(tasks, 2), ...take(other, 2)])
+};
+
+function options(x) {
+  const s = new Set([x]);
+  const step = x >= 1000 ? 1000 : x >= 100 ? 10 : 1;
+  while (s.size < 4) {
+    const v = x + rnd(-5, 5) * step;
+    if (v > 0) s.add(v);
+  }
+  return mix([...s]);
+}
+
+function el(tag, text, cls) {
+  const e = document.createElement(tag);
+  e.textContent = text;
+  if (cls) e.className = cls;
+  app.append(e);
+  return e;
+}
+const button = (text, fn) => { const b = el('button', text); b.onclick = fn; return b; };
+
+function home() {
+  app.textContent = '';
+  el('h1', 'Тесты для 4 класса');
+  el('p', 'Выбери тему. В каждом тесте 10 вопросов.');
+  for (const name in topics) button(name, () => ask(name, topics[name](), 0, 0));
+}
+
+function ask(name, list, i, score) {
+  app.textContent = '';
+  if (i === list.length) return finish(name, score, list.length);
+  const [text, right] = list[i];
+  el('p', `${name}: вопрос ${i + 1} из ${list.length}`);
+  el('h2', text);
+  const buttons = options(right).map(v => {
+    const b = button(v, () => {
+      buttons.forEach(x => { x.disabled = true; if (+x.textContent === right) x.className = 'ok'; });
+      const good = v === right;
+      if (!good) b.className = 'no';
+      el('p', good ? 'Правильно!' : `Неправильно. Верный ответ: ${right}`);
+      button(i + 1 === list.length ? 'Узнать оценку' : 'Следующий вопрос',
+        () => ask(name, list, i + 1, score + good)).focus();
+    });
+    return b;
+  });
+}
+
+function finish(name, score, total) {
+  const mark = score >= 9 ? 5 : score >= 7 ? 4 : score >= 5 ? 3 : 2;
+  el('h1', mark >= 4 ? 'Молодец!' : 'Потренируйся ещё!');
+  el('div', mark, 'mark');
+  el('p', `Правильных ответов: ${score} из ${total}`);
+  button('Пройти ещё раз', () => ask(name, topics[name](), 0, 0));
+  button('Выбрать другую тему', home);
+}
+home();
+</script>
+</body>
+</html>
